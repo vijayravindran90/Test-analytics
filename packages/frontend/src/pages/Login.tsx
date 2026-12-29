@@ -235,6 +235,12 @@ export default function Login() {
         {mode === 'login' ? 'Need an account? Create one' : 'Already have an account? Sign in'}
       </button>
 
+      <p className="mt-4 text-xs text-neutral-500">
+        By creating an account, with email or with Google, you confirm you are at least 18 and agree to the{' '}
+        <Link to="/terms" target="_blank" className="underline">Terms</Link> and{' '}
+        <Link to="/privacy" target="_blank" className="underline">Privacy policy</Link>.
+      </p>
+
       <Link to="/pricing" className="mt-4 block text-center text-sm text-neutral-500 hover:text-neutral-700">
         Choose a different plan
       </Link>

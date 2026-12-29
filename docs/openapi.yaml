@@ -7,7 +7,8 @@ info:
 
     Notes:
     - Most `/api/projects/**` endpoints require JWT Bearer authentication.
-    - `/api/tests/batch`, `/api/traces/{testResultId}/download`, `/health`, and `/api/health` are public.
+    - Trace and screenshot downloads need a one-hour token from `/api/projects/{projectId}/tests/{testResultId}/file-link`.
+    - `/api/tests/batch`, `/health`, and `/api/health` are public.
 servers:
   - url: http://localhost:3001
     description: Local development
@@ -584,12 +585,60 @@ paths:
                       type: object
                       additionalProperties: true
 
+  /api/projects/{projectId}/tests/{testResultId}/file-link:
+    post:
+      tags: [Traces]
+      summary: Create a one-hour link to a trace or screenshot
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: projectId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: testResultId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [kind]
+              properties:
+                kind:
+                  type: string
+                  enum: [traces, images]
+      responses:
+        '200':
+          description: Path of the file, relative to `/api`
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  path:
+                    type: string
+        '404':
+          description: Project or test result not found
+
   /api/traces/{testResultId}/download:
     get:
       tags: [Traces]
       summary: Download trace zip for a test result
-      description: Public endpoint used by trace.playwright.dev
+      description: Used by trace.playwright.dev. Needs a token from the file-link endpoint.
       parameters:
+        - name: token
+          in: query
+          required: true
+          schema:
+            type: string
         - name: testResultId
           in: path
           required: true
@@ -604,6 +653,8 @@ paths:
               schema:
                 type: string
                 format: binary
+        '403':
+          description: Missing, invalid or expired token
         '404':
           description: Trace not found
           content:

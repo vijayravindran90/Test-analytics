@@ -54,12 +54,12 @@ export default function Header({ theme, onToggleTheme }: HeaderProps) {
 
   return (
     <header className="bg-white border-b border-neutral-200 shadow-sm">
-      <div className="container mx-auto px-4 py-4 flex items-center justify-between">
+      <div className="container mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-y-3">
         <Link to="/" className="flex items-center gap-2">
           <BarChart3 className="w-8 h-8 text-primary-500" />
           <h1 className="text-2xl font-bold text-neutral-900">Test Analytics</h1>
         </Link>
-        <nav className="flex items-center gap-6">
+        <nav className="flex flex-wrap items-center gap-x-6 gap-y-3">
           {isAuthenticated && (
             <Link to="/projects" className="text-neutral-600 hover:text-neutral-900">
               Projects

@@ -6,7 +6,7 @@ import testService from '../services/testService';
 import projectService from '../services/projectService';
 import pool from '../db';
 import userService from '../services/userService';
-import { signAuthToken, verifyAuthToken } from '../auth';
+import { signAuthToken, verifyAuthToken, signFileToken, isValidFileToken } from '../auth';
 import { AuthenticatedRequest, requireAuth } from '../middleware/auth';
 import { isGoogleSignInConfigured, verifyGoogleIdToken } from '../services/googleAuth';
 import { createSubscriptionCheckout, cancelSubscription, isBillingConfigured } from '../services/billingService';
@@ -65,6 +65,7 @@ interface DashboardData {
 const router = express.Router();
 
 const TRIAL_EXPIRED_MESSAGE = 'Your free trial has ended. Upgrade your plan to keep using Test Analytics.';
+const FILE_LINK_EXPIRED_MESSAGE = 'This link has expired. Open the file again from your dashboard.';
 const EMAIL_NOT_VERIFIED_MESSAGE = 'Please verify your email address to continue.';
 
 function frontendUrl(): string {
@@ -865,10 +866,39 @@ router.get('/projects/:projectId/test-runs/:runId/tests', requireAuth, async (re
   }
 });
 
-// Serve stored trace zip for a test result (public endpoint for trace.playwright.dev)
+// Create a link to a stored trace or screenshot that works for one hour. Only
+// someone with access to the project can get one.
+router.post('/projects/:projectId/tests/:testResultId/file-link', requireAuth, async (req: AuthenticatedRequest, res: Response) => {
+  try {
+    const projectId = await ensureProjectAccess(req, res);
+    if (!projectId) {
+      return;
+    }
+
+    const { testResultId } = req.params;
+    const { kind } = req.body;
+    if (kind !== 'traces' && kind !== 'images') {
+      return res.status(400).json({ error: 'kind must be "traces" or "images"' });
+    }
+    if (!validateUuid(testResultId) || !(await testService.isTestResultInProject(testResultId, projectId))) {
+      return res.status(404).json({ error: 'Test result not found' });
+    }
+
+    res.json({ path: `/${kind}/${testResultId}/download?token=${signFileToken(kind, testResultId)}` });
+  } catch (error) {
+    console.error('Error creating file link:', error);
+    res.status(500).json({ error: 'Failed to create file link' });
+  }
+});
+
+// Serve stored trace zip for a test result. Needs a token from the file-link
+// endpoint above, because trace.playwright.dev cannot send a login header.
 router.get('/traces/:testResultId/download', async (req: Request, res: Response) => {
   try {
     const { testResultId } = req.params;
+    if (!isValidFileToken(req.query.token, 'traces', testResultId)) {
+      return res.status(403).json({ error: FILE_LINK_EXPIRED_MESSAGE });
+    }
     const trace = await testService.getTraceFileByTestResultId(testResultId);
 
     if (!trace) {
@@ -883,7 +913,7 @@ router.get('/traces/:testResultId/download', async (req: Request, res: Response)
     res.setHeader('Content-Length', buffer.length.toString());
     res.setHeader('Access-Control-Allow-Origin', '*'); // Allow trace.playwright.dev to fetch
     res.setHeader('Access-Control-Allow-Methods', 'GET');
-    res.setHeader('Cache-Control', 'public, max-age=31536000'); // Cache for 1 year
+    res.setHeader('Cache-Control', 'private, no-store');
     
     res.send(buffer);
   } catch (error) {
@@ -896,6 +926,9 @@ router.get('/traces/:testResultId/download', async (req: Request, res: Response)
 router.get('/images/:testResultId/download', async (req: Request, res: Response) => {
   try {
     const { testResultId } = req.params;
+    if (!isValidFileToken(req.query.token, 'images', testResultId)) {
+      return res.status(403).json({ error: FILE_LINK_EXPIRED_MESSAGE });
+    }
     const image = await testService.getImageFileByTestResultId(testResultId);
 
     if (!image) {
@@ -907,7 +940,7 @@ router.get('/images/:testResultId/download', async (req: Request, res: Response)
     res.setHeader('Content-Type', image.contentType || 'image/png');
     res.setHeader('Content-Disposition', `inline; filename="${image.fileName}"`);
     res.setHeader('Content-Length', buffer.length.toString());
-    res.setHeader('Cache-Control', 'public, max-age=31536000');
+    res.setHeader('Cache-Control', 'private, no-store');
 
     res.send(buffer);
   } catch (error) {

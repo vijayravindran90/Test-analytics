@@ -11,6 +11,8 @@ import ProjectDetail from './pages/ProjectDetail';
 import Integration from './pages/Integration';
 import Documentation from './pages/Documentation';
 import ContactUs from './pages/ContactUs';
+import Terms from './pages/Terms';
+import Privacy from './pages/Privacy';
 import Login from './pages/Login';
 import VerifyEmail from './pages/VerifyEmail';
 import ProtectedRoute from './components/ProtectedRoute';
@@ -53,6 +55,8 @@ function App() {
             <Route path="/pricing" element={<Pricing />} />
             <Route path="/docs" element={<Documentation />} />
             <Route path="/contact-us" element={<ContactUs />} />
+            <Route path="/terms" element={<Terms />} />
+            <Route path="/privacy" element={<Privacy />} />
             <Route path="/login" element={<Login />} />
             <Route path="/verify-email" element={<VerifyEmail />} />
             <Route element={<ProtectedRoute />}>

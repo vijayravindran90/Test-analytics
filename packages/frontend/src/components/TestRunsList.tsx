@@ -38,17 +38,22 @@ export function TestRunsList({ projectId, projectName = 'Project', runs, loading
     return acc;
   }, {});
 
-  const openTraceViewer = (testResultId: string) => {
-    const base = (apiClient.defaults.baseURL || '').replace(/\/+$/, '');
-    const traceDownloadUrl = `${base}/traces/${encodeURIComponent(testResultId)}/download`;
-    const viewerUrl = `https://trace.playwright.dev/?trace=${encodeURIComponent(traceDownloadUrl)}`;
-    window.open(viewerUrl, '_blank', 'noopener,noreferrer');
-  };
-
-  const openImageViewer = (testResultId: string) => {
-    const base = (apiClient.defaults.baseURL || '').replace(/\/+$/, '');
-    const imageUrl = `${base}/images/${encodeURIComponent(testResultId)}/download`;
-    window.open(imageUrl, '_blank', 'noopener,noreferrer');
+  // File links carry a token that expires, so ask for a fresh one on each click.
+  // The tab opens first: browsers block pop-ups opened after a network call.
+  const openFile = async (testResultId: string, kind: 'traces' | 'images') => {
+    const tab = window.open('about:blank', '_blank');
+    if (tab) {
+      tab.opener = null;
+    }
+    try {
+      const response = await apiClient.post(`/projects/${projectId}/tests/${encodeURIComponent(testResultId)}/file-link`, { kind });
+      const fileUrl = `${(apiClient.defaults.baseURL || '').replace(/\/+$/, '')}${response.data.path}`;
+      const target = kind === 'traces' ? `https://trace.playwright.dev/?trace=${encodeURIComponent(fileUrl)}` : fileUrl;
+      tab?.location.replace(target);
+    } catch (err: any) {
+      tab?.close();
+      window.alert(err?.response?.data?.error || 'Unable to open this file. Please try again.');
+    }
   };
 
   if (loading) {
@@ -213,7 +218,7 @@ export function TestRunsList({ projectId, projectName = 'Project', runs, loading
                                           <button
                                             onClick={(e) => {
                                               e.stopPropagation();
-                                              openTraceViewer(test.id);
+                                              openFile(test.id, 'traces');
                                             }}
                                             className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-blue-700 bg-blue-50 rounded hover:bg-blue-100 transition"
                                             title="View trace"
@@ -226,7 +231,7 @@ export function TestRunsList({ projectId, projectName = 'Project', runs, loading
                                           <button
                                             onClick={(e) => {
                                               e.stopPropagation();
-                                              openImageViewer(test.id);
+                                              openFile(test.id, 'images');
                                             }}
                                             className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-emerald-700 bg-emerald-50 rounded hover:bg-emerald-100 transition"
                                             title="View image"

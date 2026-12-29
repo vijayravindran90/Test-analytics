@@ -5,7 +5,7 @@ const SMTP_PORT = process.env.SMTP_PORT;
 const SMTP_USER = process.env.SMTP_USER;
 const SMTP_PASS = process.env.SMTP_PASS;
 const EMAIL_FROM = process.env.EMAIL_FROM || 'Test Analytics <no-reply@test-analytics.in>';
-const CONTACT_FORM_RECIPIENT = process.env.CONTACT_FORM_EMAIL || 'vijayravindran1990@gmail.com';
+const CONTACT_FORM_RECIPIENT = process.env.CONTACT_FORM_EMAIL || 'support@dhronas.com';
 
 let transporter: Transporter | null = null;
 
