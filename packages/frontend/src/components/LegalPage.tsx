@@ -28,7 +28,7 @@ export function Grievances() {
   return (
     <>
       <p>
-        {COMPANY.grievanceOfficer && `Grievance officer: ${COMPANY.grievanceOfficer}. `}
+        Grievance officer: {COMPANY.grievanceOfficer}.
         Write to <Mail /> with "Grievance" in the subject. We acknowledge complaints within 48 hours and aim to resolve
         them within one month.
       </p>

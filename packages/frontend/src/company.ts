@@ -6,8 +6,7 @@ export const COMPANY = {
   address: 'New No. 18, 2nd Street, Vedachalam Nagar, Kodambakkam, Chennai 600024, Tamil Nadu, India',
   email: 'support@dhronas.com',
   phone: '+91 93802 62517',
-  // Left out of the pages while empty.
-  grievanceOfficer: '',
+  grievanceOfficer: 'Kavitha Vijay',
 };
 
 export const POLICY_UPDATED = '29 December 2026';

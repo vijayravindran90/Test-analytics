@@ -18,7 +18,8 @@ export default function Footer() {
             CIN: {COMPANY.cin} · Registered office: {COMPANY.address} · Phone: {COMPANY.phone} ·{' '}
             <a href={`mailto:${COMPANY.email}`} className="hover:text-neutral-900">
               {COMPANY.email}
-            </a>
+            </a>{' '}
+            · Grievance officer: {COMPANY.grievanceOfficer}
           </p>
         </div>
         <nav aria-label="Policies" className="flex gap-5">
