@@ -15,7 +15,7 @@ export default function Footer() {
         <div className="text-sm text-neutral-600">
           <p>© 2026 {COMPANY.name}. All rights reserved.</p>
           <p className="mt-1 text-xs">
-            CIN: {COMPANY.cin} · Registered office: {COMPANY.address} ·{' '}
+            CIN: {COMPANY.cin} · Registered office: {COMPANY.address} · Phone: {COMPANY.phone} ·{' '}
             <a href={`mailto:${COMPANY.email}`} className="hover:text-neutral-900">
               {COMPANY.email}
             </a>

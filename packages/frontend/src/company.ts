@@ -5,8 +5,8 @@ export const COMPANY = {
   cin: 'U62013TN2026PTC201785',
   address: 'New No. 18, 2nd Street, Vedachalam Nagar, Kodambakkam, Chennai 600024, Tamil Nadu, India',
   email: 'support@dhronas.com',
+  phone: '+91 93802 62517',
   // Left out of the pages while empty.
-  phone: '',
   grievanceOfficer: '',
 };
 

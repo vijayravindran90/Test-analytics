@@ -33,8 +33,8 @@ export function Grievances() {
         them within one month.
       </p>
       <p>
-        {COMPANY.name}, CIN {COMPANY.cin}. Registered office: {COMPANY.address}.
-        {COMPANY.phone && ` Phone: ${COMPANY.phone}.`}
+        {COMPANY.name}, CIN {COMPANY.cin}. Registered office: {COMPANY.address}. Phone:{' '}
+        {COMPANY.phone}.
       </p>
     </>
   );

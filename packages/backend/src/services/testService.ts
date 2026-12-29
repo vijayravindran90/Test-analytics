@@ -1037,6 +1037,14 @@ export class TestService {
     return result.rows.map((row: any) => this.mapRowToTestResult(row));
   }
 
+  async isTestResultInProject(testResultId: string, projectId: string): Promise<boolean> {
+    const result = await pool.query(`SELECT 1 FROM test_results WHERE id = $1 AND project_id = $2`, [
+      testResultId,
+      projectId,
+    ]);
+    return result.rows.length > 0;
+  }
+
   async getTraceFileByTestResultId(testResultId: string): Promise<{ fileName: string; contentBase64: string } | null> {
     let result;
     try {

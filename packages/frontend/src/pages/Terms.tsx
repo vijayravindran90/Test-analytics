@@ -57,8 +57,8 @@ export default function Terms() {
           passwords, access tokens and real customer data out of your tests, traces and screenshots.
         </p>
         <p>
-          Anyone who has the direct link to a trace or screenshot can open it without signing in. Treat those links as
-          confidential.
+          Only your account can open your traces and screenshots from the dashboard. Each link it creates works for one
+          hour, and anyone you give it to in that time can open the file, so treat those links as confidential.
         </p>
       </Section>
       <Section title="AI output">

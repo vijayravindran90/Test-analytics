@@ -71,9 +71,10 @@ export default function Privacy() {
       </Section>
       <Section title="Traces and screenshots">
         <p>
-          Your dashboards need your login, but anyone who has the direct link to a trace or screenshot can open it without
-          signing in. This lets Playwright's public viewer (trace.playwright.dev) load your traces. The links contain long
-          random IDs. Do not share them outside your team, and keep secrets and real customer data out of your tests.
+          Your dashboards, traces and screenshots need your login. When you open a file, we create a link to it that works
+          for one hour, so that Playwright's viewer (trace.playwright.dev) can load your traces in your browser. Anyone who
+          has that link can open the file until it expires, so do not share it outside your team. Keep secrets and real
+          customer data out of your tests.
         </p>
       </Section>
       <Section title="Cookies and browser storage">

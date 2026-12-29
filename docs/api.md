@@ -40,9 +40,12 @@ Public endpoints:
 - `POST /api/auth/register`
 - `POST /api/auth/login`
 - `POST /api/tests/batch`
-- `GET /api/traces/:testResultId/download`
 - `GET /health`
 - `GET /api/health`
+
+Traces and screenshots open through a link that works for one hour. Create it with
+`POST /api/projects/:projectId/tests/:testResultId/file-link` and the body
+`{ "kind": "traces" }` or `{ "kind": "images" }`. The response's `path` is relative to `/api`.
 
 ## Response Format
 
